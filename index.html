@@ -1,532 +1,745 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>رونق - متجر قوائم المهام والمخططات</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>A.M.K WEB | Pomodoro Pro + Stopwatch + Timer</title>
     <style>
-        body { font-family: 'Cairo', sans-serif; transition: background-color 0.3s, color 0.3s; }
-        body.dark-mode { background-color: #1a202c; color: #f3f4f6; }
-        body.dark-mode .bg-white { background-color: #2d3748 !important; color: #f3f4f6; }
-        body.dark-mode .bg-gray-100 { background-color: #1a202c !important; }
-        body.dark-mode .bg-gray-50 { background-color: #2d3748 !important; }
-        body.dark-mode .border-gray-300 { border-color: #4a5568 !important; }
-        body.dark-mode .text-gray-600 { color: #cbd5e0 !important; }
-        body.dark-mode .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
-        body.dark-mode .product-card { background-color: #2d3748; }
-        .nav { background: linear-gradient(135deg, #1e1b4b, #4c1d95); transition: 0.3s; }
-        body.dark-mode .nav { background: linear-gradient(135deg, #0f172a, #2e1065); }
-        .btn-3d { transition: all 0.08s linear; box-shadow: 0 4px 0 #1e1b4b; transform: translateY(-2px); }
-        .btn-3d:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e1b4b; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fadeUp { animation: fadeUp 0.6s ease-out forwards; }
-        .product-card { transition: transform 0.3s, box-shadow 0.3s; opacity: 0; transform: translateY(20px); animation: fadeUp 0.5s ease-out forwards; }
-        .product-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 30px -12px rgba(0,0,0,0.25); }
-        .social-icon { transition: transform 0.2s; display: inline-block; }
-        .social-icon:hover { transform: scale(1.15); filter: drop-shadow(0 0 8px #4f46e5); }
-        .gallery-arrow { background: rgba(0,0,0,0.5); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: absolute; top: 50%; transform: translateY(-50%); }
-        .view { display: none; animation: fade 0.2s; }
-        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-        .search-box { transition: all 0.3s; position: relative; }
-        .search-box:focus-within { transform: scale(1.01); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
-        .preview-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
-        .toast-notification { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1f2937; color: white; padding: 12px 24px; border-radius: 50px; display: flex; gap: 10px; z-index: 1000; direction: rtl; opacity: 0; transition: all 0.3s; pointer-events: none; }
-        .toast-notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .toast-notification.success { background: #10b981; }
-        .toast-notification.error { background: #ef4444; }
-        .voice-btn { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.2rem; color: #6b7280; }
-        .voice-btn:hover { color: #4f46e5; }
-        .voice-btn.listening { color: #ef4444; animation: pulse 1s infinite; }
-        @keyframes pulse { 0% { transform: translateY(-50%) scale(1); } 50% { transform: translateY(-50%) scale(1.2); } 100% { transform: translateY(-50%) scale(1); } }
-        @media (max-width: 768px) { .container { padding-left: 12px; padding-right: 12px; } }
-        .logout-btn { background-color: #dc2626; margin-right: 8px; }
-        .category-card { cursor: pointer; transition: all 0.3s; }
-        .category-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --bg: radial-gradient(circle at 20% 30%, #0a0f1a, #010101);
+            --glass: rgba(15, 25, 35, 0.8);
+            --neon: #0affc4;
+            --text: #eef5ff;
+            --card: rgba(10, 20, 28, 0.9);
+            --accent: #4c9f9f;
+        }
+
+        body.light {
+            --bg: radial-gradient(circle at 20% 30%, #eef5ff, #d4e4f0);
+            --glass: rgba(245, 250, 255, 0.85);
+            --neon: #0a7b6e;
+            --text: #022b36;
+            --card: rgba(255, 255, 250, 0.95);
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Poppins', system-ui;
+            transition: all 0.2s;
+            overflow-x: hidden;
+        }
+
+        canvas#particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 24px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--neon);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: var(--neon);
+            font-weight: bold;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(0, 0, 0, 0.4);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--neon);
+        }
+
+        .timer-card {
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border-radius: 64px;
+            padding: 28px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--neon);
+        }
+
+        .display {
+            font-family: 'Courier New', monospace;
+            font-size: clamp(2.8rem, 12vw, 5.2rem);
+            font-weight: bold;
+            letter-spacing: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px 12px;
+            border-radius: 56px;
+            margin-bottom: 10px;
+        }
+
+        .pomodoro-badge {
+            font-size: 1rem;
+            background: rgba(0,0,0,0.5);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 40px;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #2e3e48;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0 20px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--neon);
+            transition: width 0.05s linear;
+        }
+
+        .start-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 80px;
+            padding: 12px 24px;
+            margin-top: 15px;
+        }
+
+        .time-input {
+            background: #0a121c;
+            border: 1px solid var(--neon);
+            border-radius: 48px;
+            padding: 8px 12px;
+            width: 70px;
+            text-align: center;
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .apply-btn {
+            background: var(--neon);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .big-btn {
+            flex: 1;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: #1f3440;
+            cursor: pointer;
+            border: none;
+            transition: 0.1s;
+        }
+
+        .start {
+            background: #0f755e;
+            box-shadow: 0 0 12px var(--neon);
+        }
+
+        .laps-section {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 32px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .lap-graph {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 80px;
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        .lap-list {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .lap-item {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 40px;
+            padding: 10px 16px;
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--neon);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 420px;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 2px solid var(--neon);
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: none;
+        }
+
+        .settings-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .settings-section h4 {
+            margin-bottom: 12px;
+            border-right: 3px solid var(--neon);
+            padding-right: 10px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .mode-badge {
+            background: #1e2a36;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-block;
+            margin: 4px;
+        }
+
+        .mode-badge.active {
+            background: var(--neon);
+            color: black;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-family: monospace;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon);
+            color: black;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            z-index: 1100;
+            animation: fadeOut 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
     </style>
 </head>
-<body class="bg-gray-100">
-
-<nav class="nav text-white shadow-lg sticky top-0 z-50">
-    <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
-        <div id="brandName" class="text-2xl font-bold cursor-pointer select-none">✨ رونق</div>
-        <div class="flex gap-4 items-center flex-wrap">
-            <button onclick="app.navigate('home')" class="hover:bg-white/20 px-3 py-1 rounded-full transition">الرئيسية</button>
-            <button onclick="app.navigate('products')" class="hover:bg-white/20 px-3 py-1 rounded-full transition">المنتجات</button>
-            <button onclick="app.navigate('cart')" class="relative hover:bg-white/20 px-3 py-1 rounded-full transition">
-                السلة <span id="cartCount" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs rounded-full px-1.5">0</span>
-            </button>
-            <button id="adminPanelBtn" onclick="app.navigate('admin')" class="hidden bg-green-700 px-3 py-1 rounded-full transition">📋 إدارة المنتجات</button>
-            <button id="logoutAdminBtn" onclick="app.logoutAdmin()" class="hidden logout-btn px-3 py-1 rounded-full transition">🚪 خروج الأدمن</button>
-            <button id="darkModeToggle" class="bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-full transition">🌙</button>
-        </div>
-    </div>
-</nav>
-
-<div class="container mx-auto px-4 py-6">
-    <!-- الرئيسية -->
-    <div id="homeView" class="view">
-        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl text-white p-8 mb-8 text-center animate-fadeUp">
-            <h1 class="text-4xl font-bold">مرحباً بك في رونق</h1>
-            <p class="text-lg mt-2">نظم حياتك بأفضل قوائم المهام والمخططات</p>
-            <button onclick="app.navigate('products')" class="mt-4 bg-white text-indigo-700 px-6 py-2 rounded-full font-bold btn-3d">تسوق الآن</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="category-card bg-white rounded-2xl shadow-md p-6 text-center" onclick="app.filterAndNavigate('todolists')">
-                <i class="fas fa-check-circle text-5xl text-indigo-600 mb-3"></i>
-                <h3 class="text-2xl font-bold">📋 قوائم المهام</h3>
-            </div>
-            <div class="category-card bg-white rounded-2xl shadow-md p-6 text-center" onclick="app.filterAndNavigate('planners')">
-                <i class="fas fa-calendar-alt text-5xl text-indigo-600 mb-3"></i>
-                <h3 class="text-2xl font-bold">📅 مخططات شهرية</h3>
-            </div>
-            <div class="category-card bg-white rounded-2xl shadow-md p-6 text-center" onclick="app.filterAndNavigate('others')">
-                <i class="fas fa-pen-alt text-5xl text-indigo-600 mb-3"></i>
-                <h3 class="text-2xl font-bold">✨ أخرى</h3>
-            </div>
-        </div>
-        <div class="mt-12 bg-gray-50 rounded-2xl p-6 text-center">
-            <div class="flex justify-center gap-8">
-                <a href="https://www.facebook.com/profile.php?id=61556868793384" target="_blank" class="social-icon text-6xl text-blue-700"><i class="fab fa-facebook"></i></a>
-                <a href="https://www.instagram.com/rawnaq_stoore" target="_blank" class="social-icon text-6xl text-pink-600"><i class="fab fa-instagram"></i></a>
-                <a href="https://t.me/Rawnaq_Stoore" target="_blank" class="social-icon text-6xl text-blue-500"><i class="fab fa-telegram"></i></a>
-            </div>
-        </div>
-        <div id="activeUsersCounter" class="mt-6 text-center hidden">
-            <div class="inline-block bg-indigo-100 text-indigo-800 px-6 py-3 rounded-full shadow"><i class="fas fa-users ml-2"></i> يتسوق معك الآن <span id="activeUsersCount">0</span> شخص</div>
+<body>
+<canvas id="particles"></canvas>
+<div class="app">
+    <div class="header">
+        <button class="menu-btn" id="menuToggle">☰</button>
+        <div class="logo">⚡ <span>A.M.K WEB</span> · FOCUS PRO</div>
+        <div class="quick-actions">
+            <button class="icon-btn" id="themeIcon">🌓</button>
+            <button class="icon-btn" id="fullscreenIcon">⛶</button>
         </div>
     </div>
 
-    <!-- المنتجات -->
-    <div id="productsView" class="view">
-        <div class="flex flex-wrap gap-4 mb-4">
-            <select id="filterCat" class="border p-2 rounded"><option value="all">كل التصنيفات</option><option value="todolists">📋 قوائم المهام</option><option value="planners">📅 مخططات شهرية</option><option value="others">✨ أخرى</option></select>
-            <select id="filterPrice" class="border p-2 rounded"><option value="">ترتيب حسب السعر</option><option value="low">الأقل سعراً</option><option value="high">الأعلى سعراً</option></select>
+    <div class="timer-card">
+        <div class="display" id="timerDisplay">00:00:00.00</div>
+        <div class="pomodoro-badge" id="pomoStatusBadge">🍅 وضع العمل</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        
+        <div class="start-row">
+            <input type="number" id="startHours" placeholder="س" value="0" min="0" class="time-input">
+            <input type="number" id="startMins" placeholder="د" value="0" min="0" max="59" class="time-input">
+            <input type="number" id="startSecs" placeholder="ث" value="0" min="0" max="59" class="time-input">
+            <input type="number" id="startMs" placeholder="ميلي" value="0" min="0" max="999" step="10" class="time-input">
+            <button id="applyStartBtn" class="apply-btn">🎯 تطبيق وبدء</button>
         </div>
-        <div class="mb-6 relative max-w-md">
-            <i class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-            <input type="text" id="searchInput" placeholder="🔍 ابحث عن منتج" class="w-full pr-10 pl-12 py-3 border rounded-2xl">
-            <button id="voiceSearchBtn" class="voice-btn"><i class="fas fa-microphone"></i></button>
-        </div>
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
-    </div>
 
-    <!-- تفاصيل -->
-    <div id="detailView" class="view">
-        <div class="bg-white rounded-2xl shadow p-6 relative">
-            <img id="detailImg" class="w-full max-h-96 object-contain rounded-lg">
-            <button id="prevBtn" onclick="app.prevImage()" class="gallery-arrow left-2">❮</button>
-            <button id="nextBtn" onclick="app.nextImage()" class="gallery-arrow right-2">❯</button>
-            <h2 id="detailName" class="text-3xl font-bold mt-4"></h2>
-            <p id="detailPrice" class="text-2xl text-green-700"></p>
-            <p><strong>التصنيف:</strong> <span id="detailCat"></span></p>
-            <p id="detailDesc" class="mt-3 text-gray-600"></p>
-            <button onclick="app.addToCartFromDetail()" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-full btn-3d">➕ أضف للسلة</button>
+        <div class="action-buttons">
+            <button id="startStopBtn" class="big-btn start">▶ START</button>
+            <button id="lapBtn" class="big-btn">🔖 LAP</button>
+            <button id="resetBtn" class="big-btn">⟳ RESET</button>
         </div>
     </div>
 
-    <!-- السلة -->
-    <div id="cartView" class="view">
-        <h2 class="text-2xl font-bold mb-4">سلة المشتريات</h2>
-        <div id="cartItems" class="bg-white rounded-xl shadow p-4"></div>
-        <div class="mt-4 text-left"><p class="text-xl">الإجمالي: <span id="cartTotal">0</span> ج.م</p><button onclick="app.navigate('checkout')" class="mt-3 bg-emerald-600 text-white px-8 py-2 rounded-full btn-3d">إتمام الشراء</button></div>
-    </div>
-
-    <!-- إتمام الشراء -->
-    <div id="checkoutView" class="view">
-        <div class="bg-white p-6 rounded-2xl shadow max-w-lg mx-auto">
-            <h2 class="text-2xl font-bold mb-4">بيانات الشحن</h2>
-            <input id="custName" placeholder="الاسم الكامل" class="w-full border p-2 mb-3 rounded">
-            <textarea id="custAddress" placeholder="العنوان" class="w-full border p-2 mb-3 rounded"></textarea>
-            <button onclick="app.sendWhatsApp()" class="bg-green-600 text-white w-full py-2 rounded-xl text-lg btn-3d">إتمام الشراء</button>
+    <div class="laps-section">
+        <div class="stats-row">
+            <div class="stat">🏆 أفضل لفة: <span id="bestLap">--</span></div>
+            <div class="stat">🐢 أسوأ لفة: <span id="worstLap">--</span></div>
+            <div class="stat">📊 متوسط: <span id="avgLap">--</span></div>
         </div>
-    </div>
-
-    <!-- لوحة الأدمن -->
-    <div id="adminView" class="view">
-        <div class="bg-white rounded-2xl shadow p-6 mb-6">
-            <div class="flex gap-4 mb-4 flex-wrap">
-                <button onclick="exportProducts()" class="bg-green-600 text-white px-4 py-2 rounded-full">📤 تصدير المنتجات (JSON)</button>
-                <input type="file" id="importFile" accept=".json" class="border p-2 rounded">
-                <button onclick="importProducts()" class="bg-blue-600 text-white px-4 py-2 rounded-full">📥 استيراد المنتجات</button>
-            </div>
-            <h2 class="text-2xl font-bold mb-4">➕ إضافة منتج جديد</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" id="prodName" placeholder="اسم المنتج" class="border p-2 rounded">
-                <input type="number" id="prodPrice" placeholder="السعر" class="border p-2 rounded">
-                <select id="prodCategory" class="border p-2 rounded"><option value="todolists">📋 قوائم المهام</option><option value="planners">📅 مخططات شهرية</option><option value="others">✨ أخرى</option></select>
-                <textarea id="prodDesc" placeholder="الوصف" class="border p-2 rounded" rows="2"></textarea>
-                <div class="col-span-2"><label>الصورة الرئيسية</label><input type="file" id="prodMainImage" accept="image/*" class="border p-2 rounded w-full"><div id="mainImagePreview" class="mt-2"></div></div>
-                <div class="col-span-2"><label>صور إضافية</label><input type="file" id="prodGalleryImages" accept="image/*" multiple class="border p-2 rounded w-full"><div id="galleryPreview" class="mt-2 flex flex-wrap gap-2"></div></div>
-            </div>
-            <button onclick="app.addProduct()" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-full btn-3d">حفظ المنتج</button>
+        <div class="lap-graph" id="lapGraph"></div>
+        <div style="display: flex; justify-content: space-between; margin: 12px 0;">
+            <span><span id="lapCount">0</span> لفات</span>
+            <button id="clearLapsBtn" class="icon-btn" style="width:auto; padding:4px 16px;">🗑️ مسح الكل</button>
         </div>
-        <div class="bg-white rounded-2xl shadow p-6"><h2 class="text-2xl font-bold mb-4">📦 المنتجات الحالية</h2><div id="adminProductsList"></div></div>
-        <div class="mt-4 text-center"><button onclick="app.logoutAdmin()" class="bg-red-600 text-white px-6 py-2 rounded-full btn-3d">🚪 خروج الأدمن</button></div>
+        <div class="lap-list" id="lapsList"><div style="text-align:center; padding:20px;">✨ اضغط LAP لتسجيل لفة</div></div>
     </div>
+    <div class="footer">🔷 A.M.K WEB · smart timer with auto-save 🔷</div>
 </div>
-<div id="toastContainer"></div>
+
+<!-- Sidebar مع أقسام -->
+<div class="overlay" id="overlay"></div>
+<div class="sidebar" id="sidebar">
+    <button id="closeSidebar" style="float:left; background:none; border:none; color:#0affc4; font-size:24px;">✖</button>
+    <h3 style="margin-top:40px;">⚙️ <span style="color:#0affc4;">A.M.K WEB</span> إعدادات</h3>
+    
+    <div class="settings-section">
+        <h4>🎮 الوضع الرئيسي</h4>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div class="mode-badge" data-mode="stopwatch">⏱️ Stopwatch</div>
+            <div class="mode-badge" data-mode="timer">⏳ Timer (Countdown)</div>
+            <div class="mode-badge" data-mode="pomodoro">🍅 Pomodoro (متقدم)</div>
+        </div>
+    </div>
+
+    <div class="settings-section" id="pomodoroSection">
+        <h4>🍅 إعدادات البومودورو (Pomodoro)</h4>
+        <div class="setting-row">⏱️ وقت العمل (دقائق): <input type="number" id="pomoWork" value="25" min="1" max="99" style="width:80px; background:#0a121c; border-radius:30px; border:1px solid var(--neon); padding:5px;"></div>
+        <div class="setting-row">☕ راحة قصيرة (دقائق): <input type="number" id="pomoShort" value="5" min="1" max="30" style="width:80px;"></div>
+        <div class="setting-row">😴 راحة طويلة (دقائق): <input type="number" id="pomoLong" value="15" min="1" max="60" style="width:80px;"></div>
+        <div class="setting-row">🔄 بعد كل (دورات عمل) راحة طويلة: <input type="number" id="pomoInterval" value="4" min="1" max="10" style="width:80px;"></div>
+        <div class="setting-row"><span>🏆 دورات العمل المكتملة:</span> <strong id="completedCyclesSpan">0</strong></div>
+        <button id="applyPomoBtn" class="apply-btn" style="width:100%; margin-top:8px;">تطبيق إعدادات البومودورو</button>
+    </div>
+
+    <div class="settings-section">
+        <h4>🔊 الصوت والمؤثرات</h4>
+        <div class="setting-row">🔊 المؤثرات الصوتية <button id="soundToggleBtn" class="icon-btn" style="width:auto; padding:4px 16px;">مفعل</button></div>
+        <div class="setting-row">📳 الاهتزاز <button id="vibrateToggleBtn" class="icon-btn" style="width:auto; padding:4px 16px;">مفعل</button></div>
+        <div class="setting-row">🔔 منبه مخصص <button id="alarmBtn" class="icon-btn" style="width:auto;">ضبط</button></div>
+    </div>
+
+    <div class="settings-section">
+        <h4>⚡ تحكم إضافي</h4>
+        <div class="setting-row">🔄 لفة تلقائية (كل 10 ث) <button id="autoLapBtn" class="icon-btn" style="width:auto;">إيقاف</button></div>
+        <div class="setting-row">⏱️ ضبط دقيقة <button id="addMinSide" class="icon-btn">+1 د</button> <button id="subMinSide" class="icon-btn">-1 د</button></div>
+        <div class="setting-row">💾 حفظ واستعادة <button id="manualSaveBtn" class="icon-btn">حفظ</button> <button id="manualLoadBtn" class="icon-btn">استعادة</button></div>
+        <div class="setting-row">📁 تصدير اللفات CSV <button id="exportCsvBtn" class="icon-btn">تصدير</button></div>
+    </div>
+
+    <small style="display:block; margin-top:20px; text-align:center;">⌨️ اختصارات: [مسافة] بدء/إيقاف، [L] لفة، [R] إعادة ضبط</small>
+    <div class="footer" style="margin-top: 20px;">✨ A.M.K WEB · حفظ تلقائي فوري ✨</div>
+</div>
 
 <script>
-    // ========== تخزين المنتجات والسلة ==========
-    const STORAGE_PRODUCTS = 'my_products';
-    const STORAGE_CART = 'my_cart';
-    const STORAGE_CURRENT_PAGE = 'current_page';
-    const ADMIN_PASSWORD = 'admin123';
-    const STORAGE_DARK_MODE = 'dark_mode';
-
-    // المنتجات الافتراضية (15 منتجاً)
-    const defaultProducts = [
-        { id: 'p1', name: 'مفكرة قائمة المهام اليومية', price: 45, category: 'todolists', description: 'دفتر صغير بتصميم أنيق يحتوي على 50 ورقة', imageUrl: 'https://picsum.photos/id/20/400/300', images: ['https://picsum.photos/id/20/400/300','https://picsum.photos/id/21/400/300'] },
-        { id: 'p2', name: 'لوحة مغناطيسية للتخطيط الأسبوعي', price: 120, category: 'planners', description: 'لوحة بيضاء مغناطيسية بحجم A3', imageUrl: 'https://picsum.photos/id/40/400/300', images: ['https://picsum.photos/id/40/400/300','https://picsum.photos/id/41/400/300'] },
-        { id: 'p3', name: 'ملصقات ملونة لتنظيم المهام', price: 25, category: 'others', description: 'مجموعة من 100 ملصق', imageUrl: 'https://picsum.photos/id/30/400/300', images: ['https://picsum.photos/id/30/400/300','https://picsum.photos/id/31/400/300'] },
-        { id: 'p4', name: 'مخطط شهري حائطي كبير', price: 85, category: 'planners', description: 'مخطط حجم كبير 70*100 سم', imageUrl: 'https://picsum.photos/id/50/400/300', images: ['https://picsum.photos/id/50/400/300','https://picsum.photos/id/51/400/300'] },
-        { id: 'p5', name: 'دفتر قوائم التسوق', price: 30, category: 'todolists', description: 'دفتر صغير مع مقسمات', imageUrl: 'https://picsum.photos/id/60/400/300', images: ['https://picsum.photos/id/60/400/300','https://picsum.photos/id/61/400/300'] },
-        { id: 'p6', name: 'حامل هاتف مع لوحة أسبوعية', price: 95, category: 'planners', description: 'حامل أكريليك شفاف', imageUrl: 'https://picsum.photos/id/70/400/300', images: ['https://picsum.photos/id/70/400/300','https://picsum.photos/id/71/400/300'] },
-        { id: 'p7', name: 'أقلام تحديد قابلة للمسح', price: 40, category: 'others', description: '5 أقلام بألوان مختلفة', imageUrl: 'https://picsum.photos/id/80/400/300', images: ['https://picsum.photos/id/80/400/300','https://picsum.photos/id/81/400/300'] },
-        { id: 'p8', name: 'مفكرة أهداف ذكية', price: 65, category: 'todolists', description: 'مفكرة بتصميم فريد', imageUrl: 'https://picsum.photos/id/90/400/300', images: ['https://picsum.photos/id/90/400/300','https://picsum.photos/id/91/400/300'] },
-        { id: 'p9', name: 'تطبيق إلكتروني لتنظيم المهام', price: 150, category: 'todolists', description: 'رابط تحميل تطبيق', imageUrl: 'https://picsum.photos/id/100/400/300', images: ['https://picsum.photos/id/100/400/300','https://picsum.photos/id/101/400/300'] },
-        { id: 'p10', name: 'دفتر تتبع العادات', price: 55, category: 'planners', description: 'دفتر لمتابعة العادات', imageUrl: 'https://picsum.photos/id/110/400/300', images: ['https://picsum.photos/id/110/400/300','https://picsum.photos/id/111/400/300'] },
-        { id: 'p11', name: 'مجموعة ملصقات تحفيزية', price: 35, category: 'others', description: '20 ملصق', imageUrl: 'https://picsum.photos/id/120/400/300', images: ['https://picsum.photos/id/120/400/300','https://picsum.photos/id/121/400/300'] },
-        { id: 'p12', name: 'لوحة تنظيم الأعمال المنزلية', price: 110, category: 'planners', description: 'لوحة خشبية', imageUrl: 'https://picsum.photos/id/130/400/300', images: ['https://picsum.photos/id/130/400/300','https://picsum.photos/id/131/400/300'] },
-        { id: 'p13', name: 'قلم جاف ذكي مع شاشة', price: 200, category: 'others', description: 'قلم رقمي', imageUrl: 'https://picsum.photos/id/140/400/300', images: ['https://picsum.photos/id/140/400/300','https://picsum.photos/id/141/400/300'] },
-        { id: 'p14', name: 'دفتر الأولويات الأسبوعي', price: 48, category: 'todolists', description: 'دفتر صغير', imageUrl: 'https://picsum.photos/id/150/400/300', images: ['https://picsum.photos/id/150/400/300','https://picsum.photos/id/151/400/300'] },
-        { id: 'p15', name: 'مخطط رقمي PDF قابل للطباعة', price: 25, category: 'planners', description: 'ملف PDF', imageUrl: 'https://picsum.photos/id/160/400/300', images: ['https://picsum.photos/id/160/400/300','https://picsum.photos/id/161/400/300'] }
-    ];
-
-    let products = [], cart = [], isAdmin = false;
-    let currentDetailProduct = null, currentImages = [], currentImageIndex = 0;
-    let isMobile = false, recognition = null, isListening = false, activeUsersInterval = null;
-
+    // --------------------------------------------------------------
+    //  الحالة الأساسية - مع حفظ تلقائي فوري واستعادة دقيقة
+    // --------------------------------------------------------------
+    let mode = "stopwatch";
+    let running = false;
+    let timerInterval = null;
+    let currentMs = 0;
+    let baseTargetMs = 0;
+    let userStartPreset = 0;
+    
+    let pomoState = "work";
+    let pomoCompletedCycles = 0;
+    let pomoWork = 25 * 60 * 1000;
+    let pomoShort = 5 * 60 * 1000;
+    let pomoLong = 15 * 60 * 1000;
+    let pomoCycleBeforeLong = 4;
+    
+    let laps = [];
+    let soundEnabled = true;
+    let vibrateEnabled = true;
+    let autoLapActive = false;
+    let autoLapInterval = null;
+    
     // دوال مساعدة
-    function showToast(msg, type='success') {
-        const cont = document.getElementById('toastContainer');
-        const toast = document.createElement('div');
-        toast.className = `toast-notification ${type}`;
-        toast.innerHTML = `${type==='success'?'<i class="fas fa-check-circle"></i>':'<i class="fas fa-exclamation-triangle"></i>'} <span>${msg}</span>`;
-        cont.appendChild(toast);
-        setTimeout(()=>toast.classList.add('show'),10);
-        setTimeout(()=>{ toast.classList.remove('show'); setTimeout(()=>toast.remove(),300); },3000);
+    function formatTime(ms) {
+        if (ms < 0) ms = 0;
+        let h = Math.floor(ms / 3600000);
+        let m = Math.floor((ms % 3600000) / 60000);
+        let s = Math.floor((ms % 60000) / 1000);
+        let cent = Math.floor((ms % 1000) / 10);
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cent).padStart(2,'0')}`;
     }
-    function loadData() {
-        const stored = localStorage.getItem(STORAGE_PRODUCTS);
-        if(stored) products = JSON.parse(stored);
-        else { products = defaultProducts; saveProducts(); }
-        const cartStored = localStorage.getItem(STORAGE_CART);
-        cart = cartStored ? JSON.parse(cartStored) : [];
-        updateCartCount();
-        isAdmin = localStorage.getItem('isAdmin') === 'true';
-        if(isMobile && isAdmin) { isAdmin=false; localStorage.removeItem('isAdmin'); }
+    
+    function playBeep() { if(soundEnabled) { try { let ctx = new (window.AudioContext||window.webkitAudioContext)(); let o=ctx.createOscillator(); let g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=1100; g.gain.value=0.1; o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.2); o.stop(ctx.currentTime+0.2); ctx.resume(); } catch(e){} } }
+    function vibrateNow() { if(vibrateEnabled && navigator.vibrate) navigator.vibrate(200); }
+    function showToast(msg) { let t=document.createElement('div'); t.className='toast'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+    
+    function updateUI() {
+        document.getElementById('timerDisplay').innerText = formatTime(currentMs);
+        let fillPercent = 0;
+        if(mode === "timer" && baseTargetMs > 0) fillPercent = (currentMs / baseTargetMs) * 100;
+        else if(mode === "pomodoro") {
+            let total = (pomoState === "work") ? pomoWork : (pomoState === "shortBreak" ? pomoShort : pomoLong);
+            if(total > 0) fillPercent = (currentMs / total) * 100;
+        } else if(mode === "stopwatch") fillPercent = Math.min(100, (currentMs / 3600000) * 100);
+        document.getElementById('progressFill').style.width = `${Math.min(100, Math.max(0, fillPercent))}%`;
+        
+        let stateText = (pomoState === "work") ? "🍅 وقت العمل" : (pomoState === "shortBreak") ? "☕ راحة قصيرة" : "😴 راحة طويلة";
+        document.getElementById('pomoStatusBadge').innerHTML = `${stateText} | دورات مكتملة: ${pomoCompletedCycles}`;
+        document.getElementById('completedCyclesSpan').innerText = pomoCompletedCycles;
     }
-    function saveProducts() { localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
-    function saveCart() { localStorage.setItem(STORAGE_CART, JSON.stringify(cart)); updateCartCount(); }
-    function updateCartCount() { document.getElementById('cartCount').innerText = cart.reduce((s,i)=>s+i.quantity,0); }
-
-    // تصدير واستيراد المنتجات
-    function exportProducts() {
-        const data = JSON.stringify(products, null, 2);
-        const blob = new Blob([data], {type: 'application/json'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ronaq_products.json';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('تم تصدير المنتجات بنجاح', 'success');
-    }
-    function importProducts() {
-        const fileInput = document.getElementById('importFile');
-        if(!fileInput.files.length) { showToast('اختر ملف JSON أولاً', 'error'); return; }
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if(Array.isArray(imported)) {
-                    products = imported;
-                    saveProducts();
-                    renderAllProducts();
-                    renderAdminList();
-                    showToast('تم استيراد المنتجات بنجاح', 'success');
-                } else throw new Error();
-            } catch(err) { showToast('الملف غير صالح', 'error'); }
-        };
-        reader.readAsText(fileInput.files[0]);
-    }
-
-    // عرض المنتجات
-    function renderProductsGrid(containerId, list) {
-        const container = document.getElementById(containerId);
-        if(!container) return;
-        if(list.length===0) { container.innerHTML='<div class="text-center py-10">لا توجد منتجات</div>'; return; }
-        container.innerHTML = list.map(p => `
-            <div class="bg-white rounded-2xl shadow-md overflow-hidden product-card">
-                <img src="${p.imageUrl}" class="h-48 w-full object-cover">
-                <div class="p-4">
-                    <h3 class="font-bold text-lg">${p.name}</h3>
-                    <div class="flex justify-between items-center mt-2"><span class="text-xl font-bold text-emerald-700">${p.price} ج.م</span></div>
-                    <button onclick="app.addToCart('${p.id}')" class="mt-3 w-full bg-indigo-600 text-white py-2 rounded-xl btn-3d">➕ أضف للسلة</button>
-                    <button onclick="app.showDetail('${p.id}')" class="mt-2 w-full border border-indigo-600 text-indigo-600 py-1 rounded-xl">🔍 تفاصيل</button>
-                </div>
-            </div>
-        `).join('');
-    }
-    function getFilteredProducts() {
-        let f = [...products];
-        const cat = document.getElementById('filterCat')?.value;
-        const priceOrder = document.getElementById('filterPrice')?.value;
-        const search = document.getElementById('searchInput')?.value.trim().toLowerCase() || '';
-        if(cat && cat !== 'all') f = f.filter(p => p.category === cat);
-        if(search) f = f.filter(p => p.name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search));
-        if(priceOrder === 'low') f.sort((a,b)=>a.price-b.price);
-        if(priceOrder === 'high') f.sort((a,b)=>b.price-a.price);
-        return f;
-    }
-    function renderAllProducts() { renderProductsGrid('productsGrid', getFilteredProducts()); }
-    function refreshFilters() { renderAllProducts(); }
-    function filterAndNavigate(cat) { const f=document.getElementById('filterCat'); if(f) f.value=cat; navigate('products'); setTimeout(refreshFilters,100); }
-    function showDetail(id) {
-        const p = products.find(p=>p.id===id);
-        if(!p) return;
-        currentDetailProduct = p;
-        currentImages = p.images || [p.imageUrl];
-        currentImageIndex = 0;
-        document.getElementById('detailImg').src = currentImages[0];
-        document.getElementById('detailName').innerText = p.name;
-        document.getElementById('detailPrice').innerHTML = `${p.price} ج.م`;
-        document.getElementById('detailDesc').innerText = p.description;
-        let cn = {todolists:'📋 قوائم المهام', planners:'📅 مخططات شهرية', others:'✨ أخرى'}[p.category];
-        document.getElementById('detailCat').innerText = cn;
-        const prev=document.getElementById('prevBtn'), next=document.getElementById('nextBtn');
-        if(currentImages.length>1) { prev.style.display='flex'; next.style.display='flex'; }
-        else { prev.style.display='none'; next.style.display='none'; }
-        navigate('detail');
-    }
-    function nextImage() { if(currentImages.length){ currentImageIndex=(currentImageIndex+1)%currentImages.length; document.getElementById('detailImg').src=currentImages[currentImageIndex]; } }
-    function prevImage() { if(currentImages.length){ currentImageIndex=(currentImageIndex-1+currentImages.length)%currentImages.length; document.getElementById('detailImg').src=currentImages[currentImageIndex]; } }
-
-    // السلة
-    function addToCart(id) {
-        const p = products.find(p=>p.id===id);
-        if(!p) return;
-        const existing = cart.find(i=>i.id===id);
-        if(existing) existing.quantity++;
-        else cart.push({id:p.id, name:p.name, price:p.price, image:p.imageUrl, quantity:1});
-        saveCart();
-        showToast(`✅ تم إضافة ${p.name} إلى السلة`,'success');
-        renderCart();
-    }
-    function addToCartFromDetail() { if(currentDetailProduct) addToCart(currentDetailProduct.id); }
-    function updateCartItem(id, delta) {
-        const idx = cart.findIndex(i=>i.id===id);
-        if(idx!==-1) {
-            cart[idx].quantity += delta;
-            if(cart[idx].quantity <= 0) cart.splice(idx,1);
-            saveCart();
-            renderCart();
+    
+    function updateLapStatsAndRender() {
+        if(laps.length===0) {
+            document.getElementById('bestLap').innerText='--'; document.getElementById('worstLap').innerText='--'; document.getElementById('avgLap').innerText='--'; document.getElementById('lapCount').innerText='0';
+            document.getElementById('lapGraph').innerHTML='<div style="text-align:center;">📊 رسم بياني</div>';
+            document.getElementById('lapsList').innerHTML='<div style="text-align:center; padding:20px;">✨ اضغط LAP</div>';
+            return;
         }
-    }
-    function removeCartItem(id) { cart = cart.filter(i=>i.id!==id); saveCart(); renderCart(); showToast('🗑️ تم الإزالة','success'); }
-    function renderCart() {
-        const con = document.getElementById('cartItems'), totalSpan = document.getElementById('cartTotal');
-        if(!con) return;
-        if(cart.length===0) { con.innerHTML='<div class="text-center py-8">السلة فارغة</div>'; totalSpan.innerText='0'; return; }
-        let total=0;
-        con.innerHTML = cart.map(item=>{
-            const it = item.price * item.quantity;
-            total += it;
-            return `<div class="flex justify-between items-center border-b pb-3 mb-3"><div class="flex gap-3"><img src="${item.image}" class="w-16 h-16 object-cover rounded"><div><p class="font-bold">${item.name}</p><p>${item.price} ج.م</p></div></div><div class="flex items-center gap-2"><button onclick="app.updateCartItem('${item.id}', -1)" class="bg-gray-200 px-2 rounded">-</button><span>${item.quantity}</span><button onclick="app.updateCartItem('${item.id}', 1)" class="bg-gray-200 px-2 rounded">+</button><button onclick="app.removeCartItem('${item.id}')" class="text-red-500"><i class="fas fa-trash"></i></button></div></div>`;
-        }).join('');
-        totalSpan.innerText = total;
-    }
-    function sendWhatsApp() {
-        const name = document.getElementById('custName').value.trim();
-        const addr = document.getElementById('custAddress').value.trim();
-        if(!name || !addr) { showToast('❌ يرجى ملء بيانات الشحن','error'); return; }
-        if(cart.length===0) { showToast('❌ السلة فارغة','error'); return; }
-        let items='', total=0;
-        cart.forEach(i=>{ const it=i.price*i.quantity; total+=it; items+=`• ${i.name} x ${i.quantity} = ${it} ج.م\n`; });
-        const msg = `🛍️ طلب جديد\n\nالعميل: ${name}\nالعنوان: ${addr}\n\nالمنتجات:\n${items}\nالإجمالي: ${total} ج.م`;
-        window.open(`https://wa.me/201112841647?text=${encodeURIComponent(msg)}`,'_blank');
-        cart = []; saveCart(); renderCart(); showToast('✅ تم إرسال الطلب','success'); navigate('home');
-    }
-
-    // إدارة المنتجات
-    async function addProduct() {
-        if(!isAdmin || isMobile) { showToast('غير مصرح','error'); return; }
-        const name = document.getElementById('prodName').value.trim();
-        const price = parseFloat(document.getElementById('prodPrice').value);
-        const cat = document.getElementById('prodCategory').value;
-        const desc = document.getElementById('prodDesc').value.trim();
-        const mainFile = document.getElementById('prodMainImage').files[0];
-        const galleryFiles = document.getElementById('prodGalleryImages').files;
-        if(!name || isNaN(price) || !desc) { showToast('املأ الحقول الأساسية','error'); return; }
-        if(!mainFile) { showToast('اختر صورة رئيسية','error'); return; }
-        showToast('جاري رفع الصور...','success');
-        const mainBase64 = await fileToBase64(mainFile);
-        const galleryBase64 = [];
-        for(let i=0;i<galleryFiles.length;i++) galleryBase64.push(await fileToBase64(galleryFiles[i]));
-        const allImages = [mainBase64, ...galleryBase64];
-        const newId = 'p'+Date.now();
-        const newProduct = { id:newId, name, price, category:cat, description:desc, imageUrl:mainBase64, images:allImages };
-        products.push(newProduct);
-        saveProducts();
-        renderAllProducts();
-        renderAdminList();
-        document.getElementById('prodName').value=''; document.getElementById('prodPrice').value=''; document.getElementById('prodDesc').value='';
-        document.getElementById('prodMainImage').value=''; document.getElementById('prodGalleryImages').value='';
-        document.getElementById('mainImagePreview').innerHTML=''; document.getElementById('galleryPreview').innerHTML='';
-        showToast('تم إضافة المنتج','success');
-    }
-    function deleteProduct(id) {
-        if(!isAdmin || isMobile) return;
-        if(confirm('حذف المنتج؟')) { products = products.filter(p=>p.id!==id); saveProducts(); renderAllProducts(); renderAdminList(); showToast('تم الحذف','success'); }
-    }
-    function renderAdminList() {
-        const con = document.getElementById('adminProductsList');
-        if(!con) return;
-        if(products.length===0) { con.innerHTML='<div class="text-center py-4">لا توجد منتجات</div>'; return; }
-        con.innerHTML = products.map(p=>`<div class="flex justify-between items-center border-b p-3"><div class="flex gap-2"><img src="${p.imageUrl}" class="w-10 h-10 object-cover rounded"><strong>${p.name}</strong> - ${p.price} ج.م</div><button onclick="app.deleteProduct('${p.id}')" class="text-red-500"><i class="fas fa-trash"></i> حذف</button></div>`).join('');
-    }
-    function fileToBase64(file) { return new Promise((r,rej)=>{ const rd=new FileReader(); rd.onload=()=>r(rd.result); rd.onerror=rej; rd.readAsDataURL(file); }); }
-    function setupImagePreviews() {
-        const main = document.getElementById('prodMainImage');
-        const gallery = document.getElementById('prodGalleryImages');
-        if(main) main.addEventListener('change',e=>{ const p=document.getElementById('mainImagePreview'); p.innerHTML=''; if(e.target.files[0]){ const img=document.createElement('img'); img.src=URL.createObjectURL(e.target.files[0]); img.className='preview-img'; p.appendChild(img); } });
-        if(gallery) gallery.addEventListener('change',e=>{ const p=document.getElementById('galleryPreview'); p.innerHTML=''; Array.from(e.target.files).forEach(f=>{ const img=document.createElement('img'); img.src=URL.createObjectURL(f); img.className='preview-img'; p.appendChild(img); }); });
-    }
-
-    // صوتي
-    function initVoiceSearch() {
-        const btn=document.getElementById('voiceSearchBtn'), inp=document.getElementById('searchInput');
-        if(!btn||!inp) return;
-        if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)) { btn.style.display='none'; return; }
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        recognition = new SpeechRecognition(); recognition.lang='ar-EG'; recognition.continuous=false;
-        btn.addEventListener('click',()=>{
-            if(isListening){ recognition.stop(); return; }
-            try{ recognition.start(); isListening=true; btn.classList.add('listening'); showToast('🎤 تحدث...','success'); } catch(e){ showToast('خطأ في الميكروفون','error'); }
+        const times=laps.map(l=>l.timeMs);
+        const best=Math.min(...times), worst=Math.max(...times), avg=times.reduce((a,b)=>a+b,0)/times.length;
+        document.getElementById('bestLap').innerText=formatTime(best); document.getElementById('worstLap').innerText=formatTime(worst); document.getElementById('avgLap').innerText=formatTime(avg); document.getElementById('lapCount').innerText=laps.length;
+        const graphDiv=document.getElementById('lapGraph'); graphDiv.innerHTML='';
+        const maxTime=Math.max(...times,1); const bars=Math.min(times.length,15);
+        for(let i=Math.max(0, times.length-bars); i<times.length; i++) {
+            let h=(times[i]/maxTime)*70; let bar=document.createElement('div'); bar.style.height=`${Math.max(6,h)}px`; bar.style.width='100%'; bar.style.backgroundColor='#0affc4'; bar.style.borderRadius='6px'; graphDiv.appendChild(bar);
+        }
+        const container=document.getElementById('lapsList'); container.innerHTML='';
+        laps.forEach((lap,idx)=>{
+            let delta=idx>0?lap.timeMs-laps[idx-1].timeMs:0; let deltaStr=delta>=0?`+${formatTime(delta)}`:`-${formatTime(-delta)}`;
+            let div=document.createElement('div'); div.className='lap-item'; div.innerHTML=`<span><strong>#${idx+1}</strong> ${formatTime(lap.timeMs)}</span><span style="font-size:0.75rem;">${deltaStr}</span><span>📝 ${lap.note||''}</span><span><button class="editNote" data-idx="${idx}" style="background:none;">✏️</button><button class="delLap" data-idx="${idx}" style="background:none;">🗑️</button></span>`;
+            container.appendChild(div);
         });
-        recognition.onresult=e=>{ inp.value=e.results[0][0].transcript; refreshFilters(); btn.classList.remove('listening'); isListening=false; };
-        recognition.onerror=()=>{ btn.classList.remove('listening'); isListening=false; };
-        recognition.onend=()=>{ btn.classList.remove('listening'); isListening=false; };
+        document.querySelectorAll('.delLap').forEach(btn=>btn.onclick=(e)=>{ let idx=parseInt(btn.getAttribute('data-idx')); laps.splice(idx,1); updateLapStatsAndRender(); playBeep(); showToast('حذفت لفة'); saveFullState(); });
+        document.querySelectorAll('.editNote').forEach(btn=>btn.onclick=()=>{ let idx=parseInt(btn.getAttribute('data-idx')); let newNote=prompt('ملاحظة:', laps[idx].note||''); if(newNote!==null) laps[idx].note=newNote; updateLapStatsAndRender(); saveFullState(); });
     }
-
-    // الوضع المظلم
-    function initDarkMode() {
-        const toggle=document.getElementById('darkModeToggle');
-        const isDark=localStorage.getItem(STORAGE_DARK_MODE)==='true';
-        if(isDark) document.body.classList.add('dark-mode');
-        toggle.addEventListener('click',()=>{ document.body.classList.toggle('dark-mode'); const dark=document.body.classList.contains('dark-mode'); localStorage.setItem(STORAGE_DARK_MODE,dark); toggle.innerHTML=dark?'☀️':'🌙'; });
-        toggle.innerHTML=isDark?'☀️':'🌙';
+    
+    function addLap() {
+        let val = (mode==='stopwatch') ? currentMs : (mode==='timer' ? (baseTargetMs - currentMs) : ((pomoState==='work')? (pomoWork - currentMs) : 0));
+        laps.push({ timeMs: val, note: '' });
+        updateLapStatsAndRender();
+        playBeep(); vibrateNow(); showToast(`لفة ${laps.length} مسجلة`);
+        saveFullState();
     }
-    function initTypingEffect() {
-        const brand=document.getElementById('brandName');
-        const original=brand.innerText; brand.innerText=''; let i=0;
-        function type(){ if(i<original.length){ brand.innerText+=original.charAt(i); i++; setTimeout(type,150); } else brand.style.borderLeft='none'; }
-        type();
+    
+    function startTimerEngine() {
+        if(timerInterval) clearInterval(timerInterval);
+        let lastTimestamp = Date.now();
+        timerInterval = setInterval(() => {
+            if(!running) return;
+            const now = Date.now();
+            let delta = Math.min(200, now - lastTimestamp);
+            lastTimestamp = now;
+            if(mode === 'stopwatch') {
+                currentMs += delta;
+                updateUI();
+            } else if(mode === 'timer') {
+                currentMs -= delta;
+                if(currentMs <= 0) { currentMs = 0; updateUI(); stopTimer(); playBeep(); vibrateNow(); showToast("⏰ Timer انتهى!"); saveFullState(); }
+                else updateUI();
+            } else if(mode === 'pomodoro') {
+                currentMs -= delta;
+                if(currentMs <= 0) {
+                    currentMs = 0; updateUI();
+                    playBeep(); vibrateNow();
+                    if(pomoState === 'work') {
+                        pomoCompletedCycles++;
+                        let nextBreak = (pomoCompletedCycles % pomoCycleBeforeLong === 0) ? 'longBreak' : 'shortBreak';
+                        pomoState = nextBreak;
+                        currentMs = (pomoState === 'longBreak') ? pomoLong : pomoShort;
+                        showToast(pomoState === 'longBreak' ? `😴 راحة طويلة ${pomoLong/60000} دقائق` : `☕ راحة قصيرة ${pomoShort/60000} دقائق`);
+                    } else {
+                        pomoState = 'work';
+                        currentMs = pomoWork;
+                        showToast(`🍅 ابدأ العمل! (الدورة ${pomoCompletedCycles+1})`);
+                    }
+                    updateUI();
+                    saveFullState();
+                } else updateUI();
+            }
+        }, 100);
     }
-    function startActiveUsersCounter() {
-        if(!isAdmin) return;
-        const div=document.getElementById('activeUsersCounter'), span=document.getElementById('activeUsersCount');
-        if(!div||!span) return;
-        div.classList.remove('hidden');
-        function update(){ span.innerText=Math.floor(Math.random()*20)+3; }
-        update();
-        if(activeUsersInterval) clearInterval(activeUsersInterval);
-        activeUsersInterval = setInterval(update,60000);
+    
+    function stopTimer() { running=false; if(timerInterval) { clearInterval(timerInterval); timerInterval=null; } document.getElementById('startStopBtn').innerText="▶ START"; saveFullState(); }
+    function startTimer() { if(running) return; running=true; startTimerEngine(); document.getElementById('startStopBtn').innerText="⏸ STOP"; saveFullState(); }
+    function toggleStartStop() { running ? stopTimer() : startTimer(); }
+    
+    function resetTimer() {
+        running=false; if(timerInterval) clearInterval(timerInterval); timerInterval=null;
+        if(mode === 'stopwatch') currentMs = userStartPreset;
+        else if(mode === 'timer') { currentMs = baseTargetMs; if(currentMs<=0) currentMs=60000; baseTargetMs=currentMs; }
+        else if(mode === 'pomodoro') { pomoState='work'; pomoCompletedCycles=0; currentMs = pomoWork; }
+        updateUI(); document.getElementById('startStopBtn').innerText="▶ START"; saveFullState(); showToast("إعادة ضبط");
     }
-    function stopActiveUsersCounter() {
-        if(activeUsersInterval) clearInterval(activeUsersInterval);
-        const div=document.getElementById('activeUsersCounter'); if(div) div.classList.add('hidden');
+    
+    function applyCustomStart() {
+        let h=parseInt(document.getElementById('startHours').value)||0;
+        let m=parseInt(document.getElementById('startMins').value)||0;
+        let s=parseInt(document.getElementById('startSecs').value)||0;
+        let ms=parseInt(document.getElementById('startMs').value)||0;
+        let total = h*3600000 + m*60000 + s*1000 + ms;
+        userStartPreset = total;
+        if(mode === 'stopwatch') { currentMs = total; updateUI(); }
+        else if(mode === 'timer') { baseTargetMs = total>0?total:60000; currentMs = baseTargetMs; updateUI(); }
+        showToast(`ضبط الوقت: ${formatTime(total)}`);
+        if(!running) startTimer(); else { stopTimer(); startTimer(); }
+        saveFullState();
     }
-
-    // التنقل
-    function navigate(page, addToHistory=true) {
-        let vid='';
-        if(page==='home') vid='homeView';
-        else if(page==='products') vid='productsView';
-        else if(page==='cart') vid='cartView';
-        else if(page==='checkout') vid='checkoutView';
-        else if(page==='detail') vid='detailView';
-        else if(page==='admin') vid='adminView';
-        else return;
-        if(page==='admin' && (isMobile||!isAdmin)) { showToast('غير مصرح','error'); return; }
-        document.querySelectorAll('.view').forEach(v=>v.style.display='none');
-        document.getElementById(vid).style.display='block';
-        localStorage.setItem(STORAGE_CURRENT_PAGE,page);
-        if(page==='products') renderAllProducts();
-        if(page==='cart') renderCart();
-        if(page==='admin' && isAdmin && !isMobile) renderAdminList();
-        window.scrollTo(0,0);
-        if(addToHistory) history.pushState({page},'',`#${page}`);
-        if(page==='home' && isAdmin) startActiveUsersCounter();
-        else stopActiveUsersCounter();
+    
+    function changeMode(newMode) {
+        if(running) stopTimer();
+        mode = newMode;
+        document.querySelectorAll('.mode-badge').forEach(el=>el.classList.remove('active'));
+        document.querySelector(`.mode-badge[data-mode="${mode}"]`).classList.add('active');
+        if(mode === 'stopwatch') { currentMs = userStartPreset; baseTargetMs=0; }
+        else if(mode === 'timer') { if(baseTargetMs===0) baseTargetMs = userStartPreset>0?userStartPreset:60000; currentMs = baseTargetMs; }
+        else if(mode === 'pomodoro') { pomoState='work'; pomoCompletedCycles=0; currentMs = pomoWork; }
+        updateUI(); saveFullState(); showToast(`الوضع: ${mode}`);
     }
-    function handlePopState(e) { const s=e.state; if(s&&s.page) navigate(s.page,false); else { const last=localStorage.getItem(STORAGE_CURRENT_PAGE)||'home'; navigate(last,false); } }
-    function handleBrandClick(e) {
-        if(isMobile) return;
-        if(e.shiftKey){
-            const pwd=prompt('كلمة سر الأدمن:');
-            if(pwd===ADMIN_PASSWORD){
-                isAdmin=true; localStorage.setItem('isAdmin','true');
-                showToast('تم الدخول كأدمن','success');
-                document.getElementById('adminPanelBtn').classList.remove('hidden');
-                document.getElementById('logoutAdminBtn').classList.remove('hidden');
-                renderAllProducts();
-                if(document.getElementById('homeView').style.display!=='none') startActiveUsersCounter();
-            } else if(pwd!==null) showToast('كلمة سر خاطئة','error');
-        }
+    
+    function applyPomoSettings() {
+        pomoWork = parseInt(document.getElementById('pomoWork').value)*60000;
+        pomoShort = parseInt(document.getElementById('pomoShort').value)*60000;
+        pomoLong = parseInt(document.getElementById('pomoLong').value)*60000;
+        pomoCycleBeforeLong = parseInt(document.getElementById('pomoInterval').value);
+        if(mode === 'pomodoro') { pomoState='work'; pomoCompletedCycles=0; currentMs = pomoWork; updateUI(); }
+        saveFullState(); showToast("تم تحديث البومودورو");
     }
-    function logoutAdmin() {
-        if(!isAdmin) return;
-        isAdmin=false; localStorage.removeItem('isAdmin');
-        document.getElementById('adminPanelBtn').classList.add('hidden');
-        document.getElementById('logoutAdminBtn').classList.add('hidden');
-        showToast('تم الخروج من وضع الأدمن','success');
-        stopActiveUsersCounter();
-        renderAllProducts();
-        if(document.getElementById('adminView').style.display!=='none') navigate('home');
+    
+    // حفظ واستعادة الحالة (محسن بالكامل)
+    function saveFullState() {
+        const state = {
+            mode, running, currentMs, baseTargetMs, userStartPreset,
+            laps, pomoState, pomoCompletedCycles, pomoWork, pomoShort, pomoLong, pomoCycleBeforeLong,
+            soundEnabled, vibrateEnabled, autoLapActive,
+            timestamp: Date.now(),
+            runningStartValue: running ? currentMs : null,
+            runningStartTime: running ? Date.now() : null
+        };
+        localStorage.setItem("amk_web_pro_state", JSON.stringify(state));
     }
-    function restorePage() {
-        const last = localStorage.getItem(STORAGE_CURRENT_PAGE)||'home';
-        navigate(last,true);
-        if(isAdmin && !isMobile){
-            document.getElementById('adminPanelBtn').classList.remove('hidden');
-            document.getElementById('logoutAdminBtn').classList.remove('hidden');
-        } else {
-            document.getElementById('adminPanelBtn').classList.add('hidden');
-            document.getElementById('logoutAdminBtn').classList.add('hidden');
-        }
+    
+    function loadFullState() {
+        const saved = localStorage.getItem("amk_web_pro_state");
+        if(!saved) return false;
+        try {
+            const s = JSON.parse(saved);
+            mode = s.mode; userStartPreset = s.userStartPreset; laps = s.laps||[];
+            pomoState = s.pomoState || "work"; pomoCompletedCycles = s.pomoCompletedCycles||0;
+            pomoWork = s.pomoWork || 25*60000; pomoShort = s.pomoShort || 5*60000;
+            pomoLong = s.pomoLong || 15*60000; pomoCycleBeforeLong = s.pomoCycleBeforeLong||4;
+            soundEnabled = s.soundEnabled!==undefined ? s.soundEnabled : true;
+            vibrateEnabled = s.vibrateEnabled!==undefined ? s.vibrateEnabled : true;
+            autoLapActive = s.autoLapActive||false;
+            baseTargetMs = s.baseTargetMs;
+            
+            // استعادة القيم الحالية مع مراعاة الوقت المنقضي بدقة
+            if(s.mode === 'stopwatch') currentMs = s.currentMs;
+            else if(s.mode === 'timer') { baseTargetMs = s.baseTargetMs; currentMs = s.currentMs; }
+            else if(s.mode === 'pomodoro') { currentMs = s.currentMs; }
+            
+            // معالجة التشغيل المستمر
+            if(s.running && s.runningStartTime && s.runningStartValue!==undefined) {
+                const elapsed = Date.now() - s.runningStartTime;
+                if(mode === 'stopwatch') currentMs = s.runningStartValue + elapsed;
+                else if(mode === 'timer') currentMs = Math.max(0, s.runningStartValue - elapsed);
+                else if(mode === 'pomodoro') currentMs = Math.max(0, s.runningStartValue - elapsed);
+                running = true;
+                startTimerEngine();
+            } else running = false;
+            
+            // تحديث واجهة المستخدم والإعدادات
+            document.getElementById('pomoWork').value = pomoWork/60000;
+            document.getElementById('pomoShort').value = pomoShort/60000;
+            document.getElementById('pomoLong').value = pomoLong/60000;
+            document.getElementById('pomoInterval').value = pomoCycleBeforeLong;
+            if(autoLapActive && !autoLapInterval) autoLapInterval = setInterval(()=>{ if(running) addLap(); },10000);
+            else if(!autoLapActive && autoLapInterval) clearInterval(autoLapInterval);
+            
+            updateUI(); updateLapStatsAndRender(); 
+            document.getElementById('startStopBtn').innerText = running ? "⏸ STOP" : "▶ START";
+            // تحديث الـ active badge
+            document.querySelectorAll('.mode-badge').forEach(el=>el.classList.remove('active'));
+            document.querySelector(`.mode-badge[data-mode="${mode}"]`).classList.add('active');
+            // تحديث حالة الصوت والاهتزاز في الأزرار
+            document.getElementById('soundToggleBtn').innerText = soundEnabled ? 'مفعل' : 'معطل';
+            document.getElementById('vibrateToggleBtn').innerText = vibrateEnabled ? 'مفعل' : 'معطل';
+            document.getElementById('autoLapBtn').innerText = autoLapActive ? 'مفعل' : 'إيقاف';
+            
+            showToast("✅ تم استعادة الجلسة بنجاح");
+            return true;
+        } catch(e) { console.warn(e); return false; }
     }
-
-    function init() {
-        isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth<768;
-        loadData();
-        renderAllProducts(); renderCart(); restorePage();
-        setupImagePreviews();
-        document.getElementById('filterCat')?.addEventListener('change',refreshFilters);
-        document.getElementById('filterPrice')?.addEventListener('change',refreshFilters);
-        document.getElementById('searchInput')?.addEventListener('input',refreshFilters);
-        document.getElementById('brandName')?.addEventListener('click',handleBrandClick);
-        initDarkMode(); initTypingEffect(); initVoiceSearch();
-        if(isAdmin && document.getElementById('homeView').style.display!=='none') startActiveUsersCounter();
+    
+    // ربط الأحداث
+    const startStopBtn = document.getElementById('startStopBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const applyStartBtn = document.getElementById('applyStartBtn');
+    const clearLapsBtn = document.getElementById('clearLapsBtn');
+    const menuToggle = document.getElementById('menuToggle'); const overlayDiv = document.getElementById('overlay'); const sidebarDiv = document.getElementById('sidebar'); const closeSidebar = document.getElementById('closeSidebar');
+    const themeIcon = document.getElementById('themeIcon'); const fullscreenIcon = document.getElementById('fullscreenIcon');
+    const soundToggleBtn = document.getElementById('soundToggleBtn'); const vibrateToggleBtn = document.getElementById('vibrateToggleBtn');
+    const autoLapBtn = document.getElementById('autoLapBtn'); const alarmBtn = document.getElementById('alarmBtn');
+    const addMinSide = document.getElementById('addMinSide'); const subMinSide = document.getElementById('subMinSide');
+    const manualSaveBtn = document.getElementById('manualSaveBtn'); const manualLoadBtn = document.getElementById('manualLoadBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn'); const applyPomoBtn = document.getElementById('applyPomoBtn');
+    
+    startStopBtn.onclick = toggleStartStop;
+    lapBtn.onclick = addLap;
+    resetBtn.onclick = resetTimer;
+    applyStartBtn.onclick = applyCustomStart;
+    clearLapsBtn.onclick = () => { laps=[]; updateLapStatsAndRender(); showToast("مسح اللفات"); saveFullState(); };
+    document.querySelectorAll('.mode-badge').forEach(btn=>btn.onclick=()=>changeMode(btn.getAttribute('data-mode')));
+    applyPomoBtn.onclick = applyPomoSettings;
+    
+    function openSidebar() { sidebarDiv.classList.add('open'); overlayDiv.style.display='block'; }
+    function closeSidebarFn() { sidebarDiv.classList.remove('open'); overlayDiv.style.display='none'; }
+    menuToggle.onclick=openSidebar; closeSidebar.onclick=closeSidebarFn; overlayDiv.onclick=closeSidebarFn;
+    themeIcon.onclick = () => { document.body.classList.toggle('light'); showToast(document.body.classList.contains('light')?'فاتح':'مظلم'); saveFullState(); };
+    fullscreenIcon.onclick = () => { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); };
+    soundToggleBtn.onclick = () => { soundEnabled=!soundEnabled; soundToggleBtn.innerText=soundEnabled?'مفعل':'معطل'; showToast(`صوت ${soundEnabled?'مفعل':'معطل'}`); saveFullState(); };
+    vibrateToggleBtn.onclick = () => { vibrateEnabled=!vibrateEnabled; vibrateToggleBtn.innerText=vibrateEnabled?'مفعل':'معطل'; showToast(`اهتزاز ${vibrateEnabled?'مفعل':'معطل'}`); saveFullState(); };
+    autoLapBtn.onclick = () => { autoLapActive=!autoLapActive; autoLapBtn.innerText=autoLapActive?'مفعل':'إيقاف'; showToast(`لفة تلقائية ${autoLapActive?'مفعلة':'معطلة'}`); if(autoLapActive && !autoLapInterval) autoLapInterval=setInterval(()=>{ if(running) addLap(); },10000); else if(!autoLapActive && autoLapInterval) clearInterval(autoLapInterval); saveFullState(); };
+    alarmBtn.onclick = () => { let sec=prompt('منبه بعد كم ثانية؟','10'); if(sec && !isNaN(sec)){ setTimeout(()=>{ playBeep(); vibrateNow(); showToast(`🔔 ${sec} ثانية`); }, parseInt(sec)*1000); showToast(`منبه بعد ${sec} ثانية`); } };
+    addMinSide.onclick = () => { if(mode!=='pomodoro') { if(mode==='stopwatch') currentMs+=60000; else if(mode==='timer') currentMs+=60000; updateUI(); saveFullState(); } };
+    subMinSide.onclick = () => { if(mode!=='pomodoro') { if(mode==='stopwatch') currentMs=Math.max(0,currentMs-60000); else if(mode==='timer') currentMs=Math.max(0,currentMs-60000); updateUI(); saveFullState(); } };
+    manualSaveBtn.onclick = () => { saveFullState(); showToast("حفظ يدوي"); };
+    manualLoadBtn.onclick = () => { loadFullState(); };
+    exportCsvBtn.onclick = () => { let csv="Lap,TimeMs,Formatted,Note\n"+laps.map((l,i)=>`${i+1},${l.timeMs},${formatTime(l.timeMs)},${l.note||''}`).join("\n"); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`laps_${Date.now()}.csv`; a.click(); showToast("تصدير CSV"); };
+    
+    document.addEventListener('keydown', (e)=>{ let key=e.key.toLowerCase(); if(key===' ') { e.preventDefault(); toggleStartStop(); } else if(key==='l') { e.preventDefault(); addLap(); } else if(key==='r') { e.preventDefault(); resetTimer(); } });
+    
+    // حفظ تلقائي عند إغلاق الصفحة أو مغادرة التطبيق
+    window.addEventListener('beforeunload', (e) => { saveFullState(); });
+    setInterval(() => saveFullState(), 2000); // حفظ دوري كل 2 ثانية
+    
+    // خلفية جزيئية
+    const canvas = document.getElementById('particles'); let ctx = canvas.getContext('2d'); let parts=[];
+    function resizeCanvas() { canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+    window.addEventListener('resize',resizeCanvas); resizeCanvas();
+    for(let i=0;i<70;i++) parts.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2+1, alpha:Math.random()*0.5, vx:(Math.random()-0.5)*0.2, vy:(Math.random()-0.5)*0.2 });
+    function drawParticles() { if(!ctx) return; ctx.clearRect(0,0,canvas.width,canvas.height); for(let p of parts){ ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=`rgba(10,255,200,${p.alpha})`; ctx.fill(); p.x+=p.vx; p.y+=p.vy; if(p.x<0) p.x=canvas.width; if(p.x>canvas.width) p.x=0; if(p.y<0) p.y=canvas.height; if(p.y>canvas.height) p.y=0; } requestAnimationFrame(drawParticles); }
+    drawParticles();
+    
+    // تحميل الحالة عند بدء التطبيق
+    if(!loadFullState()) {
+        userStartPreset = 0; currentMs = 0; baseTargetMs = 60000;
+        pomoWork=25*60000; pomoShort=5*60000; pomoLong=15*60000; pomoCycleBeforeLong=4;
+        updateUI(); updateLapStatsAndRender(); showToast("✨ A.M.K WEB · حفظ تلقائي يعمل ✨");
     }
-
-    window.app = {
-        navigate, showDetail, addToCart, addToCartFromDetail, updateCartItem, removeCartItem,
-        nextImage, prevImage, sendWhatsApp, addProduct, deleteProduct, logoutAdmin, filterAndNavigate
-    };
-    window.app.updateCartItem = updateCartItem; window.app.removeCartItem = removeCartItem;
-    window.app.addToCart = addToCart; window.app.showDetail = showDetail;
-    window.app.nextImage = nextImage; window.app.prevImage = prevImage;
-    window.app.sendWhatsApp = sendWhatsApp; window.app.addProduct = addProduct;
-    window.app.deleteProduct = deleteProduct; window.app.navigate = navigate;
-    window.app.addToCartFromDetail = addToCartFromDetail; window.app.logoutAdmin = logoutAdmin;
-    window.app.filterAndNavigate = filterAndNavigate;
-    window.exportProducts = exportProducts; window.importProducts = importProducts;
-
-    init();
 </script>
 </body>
 </html>
